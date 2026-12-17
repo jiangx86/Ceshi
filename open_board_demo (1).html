@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留言现场 · PUBLIC BOARD</title>
+<style>
+:root{--bg:#eeeae2;--paper:#f8f6f0;--ink:#24251f;--muted:#77786f;--line:#d7d2c7;--accent:#e14b32;--green:#65745a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans SC",sans-serif}
+header{padding:24px clamp(18px,5vw,72px) 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:-1px;font-size:20px}.brand span{color:var(--accent)}.status{font:11px monospace;color:var(--green);letter-spacing:1px}
+main{max-width:1160px;margin:0 auto;padding:42px 22px 80px;display:grid;grid-template-columns: minmax(280px,370px) 1fr;gap:58px}
+.kicker{font:11px monospace;letter-spacing:2px;color:var(--accent);margin-bottom:15px}
+h1{font-size:clamp(38px,5vw,62px);letter-spacing:-3px;line-height:.98;margin:0 0 18px;font-weight:900}
+.intro{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:34px}
+.form{background:var(--paper);padding:22px;border:1px solid var(--line);box-shadow:5px 5px 0 #d9d4c9}
+label{display:block;font:11px monospace;letter-spacing:1px;color:var(--muted);margin:0 0 8px}
+input,textarea{width:100%;border:1px solid var(--line);background:#fffefa;padding:12px;font:14px inherit;color:var(--ink);outline:none;border-radius:0}
+input:focus,textarea:focus{border-color:var(--ink)}textarea{height:125px;resize:vertical;line-height:1.6}
+.field{margin-bottom:18px}.upload{border:1px dashed #b9b4a9;background:#f1eee7;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px;color:var(--muted)}
+.upload input{display:none}.preview{display:none;margin-top:10px;max-height:150px;max-width:100%;object-fit:cover}
+.submit{width:100%;border:0;background:var(--accent);color:white;padding:15px;font-weight:800;letter-spacing:1px;cursor:pointer}.submit:hover{background:#bd3925}
+.note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}
+.feed-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:13px;margin-bottom:20px}
+.feed-head h2{margin:0;font-size:22px;letter-spacing:-1px}.count{font:11px monospace;color:var(--muted)}
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.post{background:var(--paper);border:1px solid var(--line);padding:17px;min-width:0;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.post-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:15px}
+.author{font-weight:800;font-size:13px}.date{font:10px monospace;color:var(--muted);white-space:nowrap}
+.message{font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.post img{width:100%;max-height:260px;object-fit:cover;margin-top:13px;display:block}
+.post-bottom{border-top:1px solid var(--line);margin-top:15px;padding-top:10px;display:flex;justify-content:space-between;color:var(--muted);font:10px monospace}
+.empty{grid-column:1/-1;padding:55px 20px;text-align:center;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:2}
+footer{border-top:1px solid var(--line);padding:18px 5vw;color:var(--muted);font:10px monospace;display:flex;justify-content:space-between}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:42px;padding-top:30px}.posts{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.posts{grid-template-columns:1fr}header{padding:18px}.status{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div class="brand">OPEN<span>/</span>BOARD</div><div class="status">● PUBLIC SPACE / DEMO</div></header>
+<main>
+<section>
+<div class="kicker">A PLACE TO LEAVE SOMETHING</div>
+<h1>说点什么。<br>留下点什么。</h1>
+<p class="intro">这里没有主题，也不需要特定身份。写下一句话，贴一张照片，或者只是看看别人留下了什么。</p>
+<div class="form">
+<div class="field"><label for="name">NAME / 昵称</label><input id="name" maxlength="24" placeholder="给自己起个名字" autocomplete="nickname"></div>
+<div class="field"><label for="message">MESSAGE / 留言</label><textarea id="message" maxlength="1000" placeholder="此刻你想说什么？"></textarea></div>
+<div class="field"><label>IMAGE / 图片（可选）</label><label class="upload" for="image"><span id="file-label">＋ 选择一张图片</span><span>JPG / PNG / WEBP</span><input id="image" type="file" accept="image/*"></label><img id="preview" class="preview" alt="图片预览"></div>
+<button class="submit" id="submit">发布留言 ↗</button>
+<div class="note">演示版：内容仅保存在当前浏览器。请勿上传隐私或敏感图片。</div>
+</div>
+</section>
+<section>
+<div class="feed-head"><h2>最近留下的</h2><div class="count"><span id="count">00</span> ENTRIES</div></div>
+<div class="posts" id="posts"></div>
+</section>
+</main>
+<footer><span>OPEN/BOARD — AN OPEN CORNER OF THE INTERNET</span><span>NO FEED. NO ALGORITHM.</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+let selectedImage='';
+const starter=[
+{name:'夜航船',message:'凌晨三点，城市像一台忘记关机的旧机器。',date:'示例留言 · 01'},
+{name:'玻璃动物',message:'今天路过一家花店，门口的风把价签吹得一直翻面。',date:'示例留言 · 02'}
+];
+let entries=JSON.parse(localStorage.getItem('openboard_entries')||'null')||starter;
+$('image').addEventListener('change',e=>{
+ const file=e.target.files[0]; if(!file)return;
+ if(file.size>1.5*1024*1024){alert('演示版图片请控制在 1.5MB 以内');e.target.value='';return}
+ const reader=new FileReader();reader.onload=()=>{selectedImage=reader.result;$('preview').src=selectedImage;$('preview').style.display='block';$('file-label').textContent=file.name};reader.readAsDataURL(file);
+});
+function render(){
+ $('count').textContent=String(entries.length).padStart(2,'0');
+ $('posts').innerHTML='';
+ if(!entries.length){$('posts').innerHTML='<div class="empty">这里暂时空空的。<br>留下第一句话吧。</div>';return}
+ [...entries].reverse().forEach((entry,i)=>{
+  const card=document.createElement('article');card.className='post';
+  const top=document.createElement('div');top.className='post-top';
+  const author=document.createElement('div');author.className='author';author.textContent=entry.name;
+  const date=document.createElement('div');date.className='date';date.textContent=entry.date;
+  top.append(author,date);card.append(top);
+  const msg=document.createElement('div');msg.className='message';msg.textContent=entry.message;card.append(msg);
+  if(entry.image){const img=document.createElement('img');img.src=entry.image;img.alt='用户上传的图片';card.append(img)}
+  const bottom=document.createElement('div');bottom.className='post-bottom';bottom.innerHTML='<span>PUBLIC NOTE</span><span>↗ '+String(entries.length-i).padStart(2,'0')+'</span>';card.append(bottom);
+  $('posts').append(card);
+ });
+}
+$('submit').addEventListener('click',()=>{
+ const name=$('name').value.trim()||'匿名来客',message=$('message').value.trim();
+ if(!message&&!selectedImage){alert('至少写点文字或上传一张图片。');return}
+ entries.push({name,message,image:selectedImage,date:new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})});
+ try{localStorage.setItem('openboard_entries',JSON.stringify(entries))}catch(e){alert('浏览器存储空间不足，请换一张小图片。');entries.pop();return}
+ $('message').value='';$('image').value='';$('preview').style.display='none';$('file-label').textContent='＋ 选择一张图片';selectedImage='';render();
+});
+render();
+</script>
+</body></html>
